@@ -1,0 +1,41 @@
+period,group,label,count,denominator,frequency,scope_note
+development,Executed-session decision,BUY,8,739,0.010825439783491205,Signal generated at prior close; next-open state-machine action.
+development,Executed-session decision,SELL,3,739,0.0040595399188092015,Signal generated at prior close; next-open state-machine action.
+development,Executed-session decision,STAY OUT,728,739,0.9851150202976996,Signal generated at prior close; next-open state-machine action.
+development,Decision reason,Hold existing long,279,739,0.37753721244925575,Reason attached to the state-aware executed-session decision.
+development,Decision reason,Trend filter,275,739,0.3721244925575101,Reason attached to the state-aware executed-session decision.
+development,Decision reason,Warm-up incomplete,72,739,0.09742895805142084,Reason attached to the state-aware executed-session decision.
+development,Decision reason,Entry score threshold,63,739,0.08525033829499323,Reason attached to the state-aware executed-session decision.
+development,Decision reason,Volatility filter,39,739,0.05277401894451962,Reason attached to the state-aware executed-session decision.
+development,Decision reason,BUY threshold met,8,739,0.010825439783491205,Reason attached to the state-aware executed-session decision.
+development,Decision reason,Exit score threshold,3,739,0.0040595399188092015,Reason attached to the state-aware executed-session decision.
+development,Flat-state entry gate,Trend filter,282,740,0.3810810810810811,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+development,Flat-state entry gate,Flat-state BUY candidate,186,740,0.25135135135135134,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+development,Flat-state entry gate,Entry score threshold,148,740,0.2,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+development,Flat-state entry gate,Warm-up incomplete,72,740,0.0972972972972973,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+development,Flat-state entry gate,Volatility filter,52,740,0.07027027027027027,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+development,BUY candidates by actual position state,Candidate while flat,8,186,0.043010752688172046,Repeated candidate days while already invested cannot create another position.
+development,BUY candidates by actual position state,Candidate while holding long,178,186,0.956989247311828,Repeated candidate days while already invested cannot create another position.
+development,Position occupancy,Days holding a long,282,740,0.3810810810810811,Close-to-close position state; average dollar exposure is reported in sensitivity/metric data.
+development,Trade exit reason,atr_stop,4,8,0.5,Closed positions; this is not an independent decision count.
+development,Trade exit reason,score_exit,3,8,0.375,Closed positions; this is not an independent decision count.
+development,Trade exit reason,atr_stop_gap,1,8,0.125,Closed positions; this is not an independent decision count.
+validation,Executed-session decision,BUY,3,246,0.012195121951219513,Signal generated at prior close; next-open state-machine action.
+validation,Executed-session decision,SELL,1,246,0.0040650406504065045,Signal generated at prior close; next-open state-machine action.
+validation,Executed-session decision,STAY OUT,242,246,0.983739837398374,Signal generated at prior close; next-open state-machine action.
+validation,Decision reason,Trend filter,124,246,0.5040650406504065,Reason attached to the state-aware executed-session decision.
+validation,Decision reason,Hold existing long,103,246,0.4186991869918699,Reason attached to the state-aware executed-session decision.
+validation,Decision reason,Entry score threshold,8,246,0.032520325203252036,Reason attached to the state-aware executed-session decision.
+validation,Decision reason,Volatility filter,7,246,0.028455284552845527,Reason attached to the state-aware executed-session decision.
+validation,Decision reason,BUY threshold met,3,246,0.012195121951219513,Reason attached to the state-aware executed-session decision.
+validation,Decision reason,Exit score threshold,1,246,0.0040650406504065045,Reason attached to the state-aware executed-session decision.
+validation,Flat-state entry gate,Trend filter,124,247,0.5020242914979757,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+validation,Flat-state entry gate,Flat-state BUY candidate,96,247,0.38866396761133604,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+validation,Flat-state entry gate,Entry score threshold,18,247,0.0728744939271255,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+validation,Flat-state entry gate,Volatility filter,9,247,0.03643724696356275,"First failing gate under production rule order, evaluated with position forced flat; counts do not include overlapping gate failures."
+validation,BUY candidates by actual position state,Candidate while flat,4,96,0.041666666666666664,Repeated candidate days while already invested cannot create another position.
+validation,BUY candidates by actual position state,Candidate while holding long,92,96,0.9583333333333334,Repeated candidate days while already invested cannot create another position.
+validation,Position occupancy,Days holding a long,104,247,0.42105263157894735,Close-to-close position state; average dollar exposure is reported in sensitivity/metric data.
+validation,Trade exit reason,atr_stop,1,3,0.3333333333333333,Closed positions; this is not an independent decision count.
+validation,Trade exit reason,score_exit,1,3,0.3333333333333333,Closed positions; this is not an independent decision count.
+validation,Trade exit reason,end_of_data_close,1,3,0.3333333333333333,Closed positions; this is not an independent decision count.
