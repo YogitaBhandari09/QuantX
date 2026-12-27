@@ -22,6 +22,20 @@ The goal is to make a decision reproducible and understandable, not to claim tha
 - **Interactive Streamlit dashboard** for latest available-data decisions, factor scores, risk, historical performance, and simulated trade records.
 - **Visible assumptions and limitations**, including gap handling and the small trade sample.
 
+### Hackathon brief
+
+**Dumroo Hackathon 2026 — Problem 1: 5-Factor Trading Decision System** ran from **27 December 2026, 7:00 PM IST to 28 December 2026, 7:00 PM IST**. The verified judging weights are:
+
+| Category | Points |
+|---|---:|
+| Decision system and factors | 25 |
+| Backtest quality | 25 |
+| Code quality | 20 |
+| Risk management | 15 |
+| Demo and explanation, including AI log | 15 |
+
+An original factor earns no additional points; it can serve as a tiebreaker between close entries.
+
 ## How the five factors work
 
 Each factor is bounded, then combined using the configured weights in [`quantatrade/config.py`](quantatrade/config.py). The default weight is 20% per factor. The weighted score is an arithmetic average of the five factor scores.
@@ -68,6 +82,8 @@ The 0.5% is planned stop risk, not a guarantee on realized losses. A gap through
 
 The preserved run uses 1,234 cleaned sessions from **2021-12-24 through 2026-12-24**, divided chronologically into development, validation, and final test. Buy-and-hold is a cash-funded purchase at the first open and sale at the final close of each split, using the same assumed per-side costs.
 
+The local raw CSV contains **1,236 rows**. Two zero-volume, flat-OHLC records dated **2025-03-18** and **2026-01-15** are excluded before indicators and backtesting, leaving **1,234 retained daily observations**. Each placeholder has no traded volume and zero true range; retaining it would update ATR and affect later normalized scores. No replacement prices are invented or interpolated. The preserved anomaly record is [`data/reports/RELIANCE_data_anomalies.csv`](data/reports/RELIANCE_data_anomalies.csv).
+
 | Period | QuantX return | Buy-and-hold return | QuantX trades | QuantX max drawdown | Buy-and-hold max drawdown |
 |---|---:|---:|---:|---:|---:|
 | Development | **+2.81%** | +12.66% | 8 | -2.53% | -24.44% |
@@ -86,7 +102,11 @@ Run the Streamlit app to inspect:
 - Simulated portfolio equity, drawdown, risk settings, and model-generated trade records.
 - Data coverage, source path and file timestamp, cleaning counts, and the zero-volume anomaly policy.
 
-The latest decision is calculated from the last available historical close; it is not a live quote or broker instruction. Dashboard trade records are simulated fills. No actual brokerage executions are recorded. No dashboard screenshots are currently included in the repository.
+The latest decision is calculated from the last available historical close; it is not a live quote or broker instruction. Dashboard trade records are simulated fills. No actual brokerage executions are recorded.
+
+**Demo video:** _Link to be added when a genuine demo recording is available._
+
+**Dashboard screenshots:** _Add genuine Streamlit screenshots here when available._ No screenshots are currently checked into this repository.
 
 ## Tech stack
 
@@ -148,7 +168,7 @@ streamlit run app\streamlit_app.py
 python -m pytest -q
 ```
 
-The CLI writes Markdown and CSV results into `reports/`. The local market-data CSV is ignored by Git; do not add it when publishing the repository.
+The CLI writes Markdown and CSV results into `reports/`. The local market-data CSV is ignored by Git; do not add it when publishing the repository. The latest verified test run completed with **20 passed**.
 
 ## Project structure
 
@@ -193,7 +213,7 @@ QuantX/
 - [Signal frequency data](reports/SIGNAL_FREQUENCY.csv) — actions, blocking reasons, flat-state gate counts, and exit reasons.
 - [Sensitivity analysis data](reports/SENSITIVITY_ANALYSIS.csv) — baseline and bounded alternatives on development and validation.
 - [Factor correlation matrix](reports/factor_correlations.csv) and [validation ablation](reports/factor_ablation_validation.csv).
-- [Final requirement compliance review](reports/FINAL_REQUIREMENT_COMPLIANCE.md) — notes that the official problem statement PDF was unavailable for verification.
+- [Final requirement compliance review](reports/FINAL_REQUIREMENT_COMPLIANCE.md) — maps verified Problem 1 requirements to repository evidence and limitations.
 - [Final verification summary](reports/FINAL_VERIFICATION_SUMMARY.md) — reproducibility and data-integrity checks.
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md), [design and limitations](DESIGN_AND_LIMITATIONS.md), [demo script and judge Q&A](DEMO_SCRIPT.md), and [AI usage log](AI_USAGE_LOG.md).
 - [Zero-volume anomaly report](data/reports/RELIANCE_data_anomalies.csv).

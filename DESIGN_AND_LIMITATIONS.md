@@ -1,4 +1,4 @@
-# Design and limitations (one-page summary)
+# QuantX design and limitations
 
 **Scope.** QuantaTrade simulates one long-only NSE cash equity, RELIANCE.NS, on adjusted daily OHLCV. It is historical research only, with no broker connection or live advice.
 
@@ -11,3 +11,5 @@
 **Zero-volume handling.** The 2025-03-18 and 2026-01-15 rows have zero volume and flat OHLC equal to the preceding close. Both are excluded before indicators and execution. If kept, OBV increment and GWIP would be zero; zero true range would lower Wilder ATR by 1/14 and alter following normalized scores. Exclusion avoids a placeholder shrinking ATR. The cleaner records the count and does not fill or invent prices.
 
 **Omissions and limits.** No shorting, leverage, portfolio diversification, intraday data, dividends as cash flows, verified brokerage/tax tariff, market-impact model, walk-forward tuning, or corporate-action reconstruction. Yahoo Finance is not exchange-certified and adjusted OHLC can be revised. Daily bars cannot establish intraday event order. Single-ticker historical results cannot establish future performance.
+
+**AI use.** AI was used to review the brief and repository, assist with implementation and audits, and draft project documentation; the application itself uses deterministic Python and makes no LLM calls. One AI-suggested Streamlit chart encoding caused a rendering exception in AppTest. The chart was corrected to use explicit Plotly field mappings and the dashboard test then passed. A hard per-trade take-profit and universal factor-performance claims were rejected; the monthly 2% figure remains reporting-only, and factor results are presented as sample-specific. See the [AI usage log](AI_USAGE_LOG.md) for the full account, including qualified fee assumptions.
