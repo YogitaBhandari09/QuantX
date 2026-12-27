@@ -1,53 +1,215 @@
-# QuantaTrade
+# QuantX — Explainable Five-Factor Trading & Risk Intelligence System
 
-Explainable five-factor research system for **RELIANCE.NS**, NSE India, using daily adjusted OHLCV. It is a historical simulation, not a broker or live advisory system.
+**Every signal explained. Every risk assumption visible.**
 
-## Setup (Windows / Python 3.10+)
+QuantX is a deterministic research system for daily **RELIANCE.NS** data on NSE India. It turns adjusted OHLCV into an explainable **BUY**, **SELL**, or **STAY OUT** decision, sizes hypothetical positions against predefined risk limits, and evaluates the rules with a chronological historical backtest.
+
+QuantX is a research simulation. It has no brokerage connection and does not place trades.
+
+## Why QuantX?
+
+Market decisions can be difficult to review when a signal has no clear rationale or when risk limits are improvised after a position is open. QuantX makes its inputs and rules inspectable: five bounded factor scores feed explicit entry and exit conditions, position sizing uses a defined stop distance, and backtests include stated transaction-cost assumptions.
+
+The goal is to make a decision reproducible and understandable, not to claim that it will be profitable.
+
+## Key features
+
+- **Five-factor decision engine** with equal default weights and factor-level readings.
+- **BUY / SELL / STAY OUT** decisions with a plain-language reason.
+- **Portfolio risk controls** with planned risk sizing, an ATR stop, cash and exposure caps, and a maximum-drawdown lockout.
+- **Chronological backtesting** with development, validation, and final-test periods, plus a same-period buy-and-hold comparison.
+- **Performance and research reports** covering costs, drawdown, factor correlations, factor ablations, and sensitivity analysis.
+- **Interactive Streamlit dashboard** for latest available-data decisions, factor scores, risk, historical performance, and simulated trade records.
+- **Visible assumptions and limitations**, including gap handling and the small trade sample.
+
+## How the five factors work
+
+Each factor is bounded, then combined using the configured weights in [`quantatrade/config.py`](quantatrade/config.py). The default weight is 20% per factor. The weighted score is an arithmetic average of the five factor scores.
+
+| Factor | Implementation | Role in the decision |
+|---|---|---|
+| **Trend** | EMA(20) versus EMA(50), scaled by ATR(14): `tanh((EMA20 - EMA50) / ATR14)`. | Represents the direction and separation of the two smoothed price averages. Entry also requires a positive trend score. |
+| **Momentum** | 20-session rate of change: `tanh(ROC20 / 0.10)`. | Captures recent price movement with a bounded score. |
+| **Volume accumulation** | 20-session OBV change divided by 20 times mean volume, then passed through `tanh`. | Adds a volume-weighted view of whether closing-price direction has accumulated buying or selling volume. |
+| **Volatility regime** | ATR(14) divided by close, ranked as a causal rolling percentile over 252 sessions; score is `1 - 2 × percentile`. | Gives a more positive score to lower realized-volatility percentiles. The entry gate blocks when the percentile exceeds 90%. |
+| **Gap-Weighted Intraday Pressure (GWIP)** | `tanh(abs(open - previous close) / previous ATR) × tanh((close - open) / previous ATR)`. | Combines the size of the overnight gap with signed same-session open-to-close pressure. It is a hypothesis being measured, not presumed alpha. |
+
+Signals require all five factors to be ready. Entry requires a combined score of at least **0.25**, positive trend, and volatility percentile no greater than **0.90**. A held position exits on a combined score at or below **-0.10** or when its ATR stop is crossed. The strategy is long-only, holds at most one position, and does not pyramid. There is no hard take-profit; the configured 2% monthly figure is reporting-only.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    A["Historical daily OHLCV<br/>local cache, download, or supplied CSV"] --> B["data_loader.py<br/>data_validation.py"]
+    B --> C["indicators.py<br/>EMA, ROC, OBV, ATR"]
+    C --> D["factors.py<br/>five bounded factor scores"]
+    D --> E["evaluation.py<br/>chronological 60 / 20 / 20 split"]
+    E --> F["backtester.py<br/>decision_engine.py<br/>risk_manager.py"]
+    F --> G["metrics.py<br/>reporting.py"]
+    G --> H["reports/<br/>Markdown and CSV outputs"]
+    B --> I["app/streamlit_app.py<br/>Streamlit dashboard"]
+    D --> I
+    E --> I
+```
+
+`evaluation.py` runs the backtest separately for each chronological split. Inside the backtest, decisions use the previous completed session and modeled entries or score exits execute at the next open. The dashboard loads and evaluates the same historical input to show the latest available-data signal and historical simulation results.
+
+## Risk management
+
+- **Planned risk:** the position-size calculation budgets 0.5% of pre-entry equity at the initial stop. It includes the configured round-trip cost allowance, then caps quantity by available cash and a 95% maximum exposure.
+- **Protective stop:** the initial stop is 2 × ATR(14) below the modeled entry. ATR comes from the completed signal session.
+- **Gap handling:** if the next open is at or below the stop, the backtest models an exit at the open. Otherwise, a daily low through the stop is modeled at the stop price.
+- **Portfolio drawdown:** reaching the 10% drawdown threshold locks new entries and schedules any open-position liquidation for the next open.
+- **Costs:** the baseline assumes 5 bp commission, 5 bp slippage, and 0 bp other fees **per side**. These values are simulation assumptions, not a verified broker or statutory tariff.
+
+The 0.5% is planned stop risk, not a guarantee on realized losses. A gap through a stop can produce a larger loss, and daily OHLC does not show intraday order, liquidity, or actual slippage. The 10% lockout was not triggered in the real historical periods; regression tests exercise that path with synthetic data.
+
+## Historical backtesting results
+
+The preserved run uses 1,234 cleaned sessions from **2021-12-24 through 2026-12-24**, divided chronologically into development, validation, and final test. Buy-and-hold is a cash-funded purchase at the first open and sale at the final close of each split, using the same assumed per-side costs.
+
+| Period | QuantX return | Buy-and-hold return | QuantX trades | QuantX max drawdown | Buy-and-hold max drawdown |
+|---|---:|---:|---:|---:|---:|
+| Development | **+2.81%** | +12.66% | 8 | -2.53% | -24.44% |
+| Validation | **+0.26%** | +29.13% | 3 | -1.47% | -11.81% |
+| Final test | **-0.99%** | -22.04% | 2 | -1.20% | -26.90% |
+
+QuantX underperformed buy-and-hold in development and validation. In the final test, both lost money; QuantX’s smaller loss coincided with much lower market exposure. Lower drawdown alone does not establish a better strategy. With only 8, 3, and 2 trades in the respective periods, these results are too sparse for strong conclusions. They are historical results, not a forecast or guarantee of future performance.
+
+## Dashboard
+
+Run the Streamlit app to inspect:
+
+- The latest available-data decision, combined score, and rule-based explanation.
+- All five factor scores, their contributions, and a development-period correlation heatmap.
+- Historical split and buy-and-hold metrics, validation factor ablation, and commission sensitivity.
+- Simulated portfolio equity, drawdown, risk settings, and model-generated trade records.
+- Data coverage, source path and file timestamp, cleaning counts, and the zero-volume anomaly policy.
+
+The latest decision is calculated from the last available historical close; it is not a live quote or broker instruction. Dashboard trade records are simulated fills. No actual brokerage executions are recorded. No dashboard screenshots are currently included in the repository.
+
+## Tech stack
+
+| Technology | Use |
+|---|---|
+| Python 3.10+ | Application and research code |
+| NumPy, pandas | Numerical calculations, data handling, and metrics |
+| yfinance | Optional download of adjusted daily history |
+| Streamlit, Plotly | Interactive dashboard and charts |
+| pytest | Automated unit, integration, and dashboard checks |
+
+## Installation and execution
+
+### 1. Create an environment and install dependencies
+
+From PowerShell at the repository root:
 
 ```powershell
 py -3.10 -m venv .venv
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m quantatrade.cli run --download
-streamlit run app\streamlit_app.py
-pytest
 ```
 
-With the cached file, the reproducible PowerShell command is `python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv`. Launch the dashboard from the repository root with `streamlit run app\streamlit_app.py`.
+### 2. Provide daily OHLCV data
 
-The CLI caches source data under `data/raw/RELIANCE_NS.csv`; for offline runs place a CSV with Date, Open, High, Low, Close and Volume columns there and run `python -m quantatrade.cli run`. Set `--input path.csv` to use another file. Do not fabricate or fill market prices. `auto_adjust=True` requests yfinance's adjusted OHLC; this history is a third-party convenience feed and is not an exchange-certified dataset. The output records actual available coverage, missing rows, duplicates and limitations. For final submission, preserve the downloaded data and report its provenance/update date.
+The original `data/raw/RELIANCE_NS.csv` is intentionally **excluded from Git**. A fresh clone will not contain the cached market data.
 
-The preserved cache provenance is Yahoo Finance via yfinance 1.9.0, ticker RELIANCE.NS, daily interval, five-year period, adjusted OHLC, downloaded 2026-12-27. It has 1,236 input rows from 2021-12-24 through 2026-12-24; the cleaner excludes two flagged zero-volume flat bars and uses 1,234 sessions. The raw CSV remains unmodified; see `data/reports/RELIANCE_data_anomalies.csv`.
+To download daily adjusted data with yfinance and write the local cache:
 
-Instrument identity is supported by the [NSE-hosted Reliance annual report](https://nsearchives.nseindia.com/annual_reports/AR_29285_RELIANCE_2025_2026_A_11007429_28052026133947.pdf), which identifies the NSE trading symbol as RELIANCE. The [yfinance download reference](https://ranaroussi.github.io/yfinance/reference/api/yfinance.download.html) documents the daily interval and adjusted-price option.
+```powershell
+python -m quantatrade.cli run --download
+```
 
-## Method
+Or put a CSV at `data/raw/RELIANCE_NS.csv` with these columns:
 
-Five equal-weight factors: ATR-scaled EMA(20)-EMA(50) trend; bounded 20-session ROC momentum; bounded 20-session OBV change relative to volume; a causal 252-session ATR/close percentile volatility penalty; and a gap-weighted intraday pressure factor `tanh(|O_t-C_(t-1)|/ATR_(t-1))*tanh((C_t-O_t)/ATR_(t-1))`. Indicator scores use bounded transforms, not full-sample standardization. Decisions are computed after close and orders fill at the next open. Entry requires score >= 0.25, positive trend and volatility percentile <= 0.90; exit requires score <= -0.10 or an ATR stop. A 2x ATR initial stop is checked against daily low; if open gaps below it, fill at the open. If both stop and signal exit could occur on one bar, the stop is handled first. Single long position, no pyramiding.
+```text
+Date,Open,High,Low,Close,Volume
+```
 
-All tunable strategy parameters, including factor weights, thresholds, risk fraction, ATR stop multiple, commission, slippage and other-fee allowance, live in `quantatrade/config.py`. Risk sizing budgets 0.5% current equity to entry-to-stop distance, capped by cash and 95% equity exposure. Overall drawdown cap is 10%; reaching it blocks entries and schedules liquidation at the next open. There is no hard take-profit exit. The 2% monthly figure is a reporting benchmark only; there is no per-trade profit target or R-multiple. Commission is an assumed 5 bp per side plus configured 5 bp slippage and 0 bp other fees. Validation tests 5, 10 and 20 bp commission per side plus configured slippage and other fees (10/15/25 bp all-in). These are simulation assumptions, not verified statutory charges. Signals are not executable at their calculation close.
+Create the local directory first if needed, then copy your file there:
 
-## Data-quality policy
+```powershell
+New-Item -ItemType Directory -Force data\raw
+```
 
-The two identified rows (`2025-03-18`, `2026-01-15`) have zero volume and identical Open/High/Low/Close equal to the previous close. The cleaner excludes zero-volume flat-OHLC rows before indicators and execution. If retained, each would add zero to OBV, have zero true range and reduce Wilder ATR by its 1/14 update, and produce zero GWIP because intraday pressure is zero. Exclusion prevents a no-trade placeholder from shrinking ATR and changing the following session's normalized values. The next real session is compared to the previous real session; no prices are filled or invented. The report records `rows_dropped_zero_volume_flat`, and the dashboard displays the same policy.
+Then run the explicit local-file command:
 
-## 24-hour hackathon submission checklist
+```powershell
+python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv
+```
 
-Judging weights reflected from the supplied brief: **Decision system and factors 25 points; Backtest quality 25; Code quality 20; Risk management 15; Demo, explanation and AI log 15** (100 total).
+You can use another CSV path with `--input path\to\file.csv`. The cleaner validates dates and OHLCV values, removes duplicate or invalid rows, and excludes zero-volume bars whose OHLC values are all flat. It does not invent missing prices. Downloading requires network access; for an offline run, provide the CSV yourself.
 
-- [x] Choose exactly one product and market; choose five explainable factors, rationale, formulas, limitations, validation evidence and at least one original factor.
-- [x] Implement BUY/SELL/STAY OUT with decision explanations, entry/exit rules, position sizing, profit/loss targets, max trade risk and max overall drawdown.
-- [x] Backtest at least two years of daily prices with trading costs; use chronological development, validation and unseen final periods.
-- [x] Report profit by period, win rate, largest drawdown, targets, benchmark, factor ablations, correlation and cost sensitivity.
-- [x] Submit working code and setup instructions, short demonstration, one-page design/limitations document, and AI usage log.
-- [x] Prepare to explain the code and make a small live code change during the finalist 15-minute call.
+### 3. Launch the dashboard and run tests
 
-**Suggested 24-hour order:** hours 0–2 verify the official statement/data and freeze product/market; 2–8 build factors, rules and risk controls; 8–13 verify execution, costs, tests and splits; 13–18 generate dashboard and report from real data; 18–21 finish design, AI log and demo; 21–24 perform a clean reproduction and submission check. This is a planning sequence, not a claim about an organizer's specific checkpoint times.
+```powershell
+streamlit run app\streamlit_app.py
+python -m pytest -q
+```
 
-The weights and checklist are transcribed from the pasted hackathon brief. The referenced original PDF was not present in the supplied attachment folder, so its wording has not been independently checked.
+The CLI writes Markdown and CSV results into `reports/`. The local market-data CSV is ignored by Git; do not add it when publishing the repository.
 
-## Research protocol and limitations
+## Project structure
 
-Chronological split is 60/20/20. Parameters are fixed before evaluation; validation contains factor ablation and cost sensitivity. Final-test metrics are generated by the reproducible run but must not guide tuning; the code cannot enforce human blindness. Data uses the preserved Yahoo Finance cache unless a user-provided CSV is supplied. Adjusted OHLC values can differ from broker/exchange fills and corporate-action adjustments can be revised. Daily OHLC cannot establish intraday sequence; stop handling uses a conservative gap rule. Single-stock historical results are noisy and not evidence of future profitability.
+```text
+QuantX/
+├── app/
+│   └── streamlit_app.py       # Streamlit research dashboard
+├── data/
+│   ├── raw/                   # Local input/cache; CSV files are Git-ignored
+│   └── reports/               # Preserved zero-volume anomaly report
+├── docs/
+│   └── IMPLEMENTATION_STATUS.md
+├── quantatrade/
+│   ├── config.py              # Central strategy and cost settings
+│   ├── data_loader.py         # Local CSV and optional download
+│   ├── data_validation.py     # OHLCV validation and cleaning
+│   ├── indicators.py          # EMA, ROC, OBV, ATR, volatility rank
+│   ├── factors.py             # Five factor scores and explanations
+│   ├── decision_engine.py     # BUY / SELL / STAY OUT rules
+│   ├── risk_manager.py        # Planned position sizing
+│   ├── backtester.py          # Next-open historical simulation
+│   ├── evaluation.py          # Splits, benchmark, ablation, sensitivity
+│   ├── metrics.py              # Performance and risk statistics
+│   ├── reporting.py            # Markdown and CSV report generation
+│   └── strategy_audit.py       # Bounded development/validation audit
+├── reports/                   # Backtest, audit, and performance outputs
+├── tests/                     # Automated tests, including Streamlit AppTest
+├── DEMO_SCRIPT.md
+├── DESIGN_AND_LIMITATIONS.md
+├── AI_USAGE_LOG.md
+├── requirements.txt
+└── README.md
+```
 
-See `DESIGN_AND_LIMITATIONS.md`, `AI_USAGE_LOG.md`, `reports/BACKTEST_REPORT.md`, and `DEMO_SCRIPT.md`.
+## Reports and documentation
+
+- [Backtest report](reports/BACKTEST_REPORT.md) — split results, costs, ablation, sensitivity, and risk notes.
+- [Final performance summary](reports/FINAL_PERFORMANCE_SUMMARY.md) — strategy and buy-and-hold comparison across all three periods.
+- [Independent strategy audit](reports/STRATEGY_AUDIT.md) — signal frequency, factor evidence, sensitivity, risk, and recommendation.
+- [Risk audit](reports/RISK_AUDIT.md) — planned versus realized trade risk and execution assumptions.
+- [Factor effectiveness data](reports/FACTOR_EFFECTIVENESS.csv) — score frequencies, correlations, forward-return associations, and leave-one-out results.
+- [Signal frequency data](reports/SIGNAL_FREQUENCY.csv) — actions, blocking reasons, flat-state gate counts, and exit reasons.
+- [Sensitivity analysis data](reports/SENSITIVITY_ANALYSIS.csv) — baseline and bounded alternatives on development and validation.
+- [Factor correlation matrix](reports/factor_correlations.csv) and [validation ablation](reports/factor_ablation_validation.csv).
+- [Final requirement compliance review](reports/FINAL_REQUIREMENT_COMPLIANCE.md) — notes that the official problem statement PDF was unavailable for verification.
+- [Final verification summary](reports/FINAL_VERIFICATION_SUMMARY.md) — reproducibility and data-integrity checks.
+- [Implementation status](docs/IMPLEMENTATION_STATUS.md), [design and limitations](DESIGN_AND_LIMITATIONS.md), [demo script and judge Q&A](DEMO_SCRIPT.md), and [AI usage log](AI_USAGE_LOG.md).
+- [Zero-volume anomaly report](data/reports/RELIANCE_data_anomalies.csv).
+
+## Limitations and responsible use
+
+- The system evaluates one instrument using historical daily bars. Results may be specific to this sample and do not establish future performance.
+- Adjusted OHLCV came from a third-party data source and is not exchange-certified. Adjustments and available history may change.
+- Trades are simulated using next-open and daily-bar stop assumptions. There is no live data feed, brokerage integration, or actual trade execution.
+- Commission and slippage are configured assumptions. Taxes, statutory charges, market impact, and actual fills are not independently verified.
+- Daily OHLC cannot establish intraday event order or liquidity. Opening gaps can exceed planned stop risk.
+- Trade counts are small: 8 development, 3 validation, and 2 final-test trades. Factor ablation and historical metrics should be treated as descriptive evidence, not definitive proof.
+- The final-test period is reported for transparency; it should not be used to tune parameters.
+
+QuantX is for research and demonstration. It is not investment advice, and no returns are guaranteed.
+
+## Acknowledgements and AI usage
+
+AI assistance supported repository review, implementation and audit work, and preparation of project documentation. The trading application itself computes deterministic Python factors and rules; it makes no LLM or Gemini calls at runtime. See the [AI usage log](AI_USAGE_LOG.md) for details and qualified suggestions.
