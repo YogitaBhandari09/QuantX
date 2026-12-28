@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import os
 import sys
 from pathlib import Path
 from datetime import datetime
@@ -13,7 +14,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from quantatrade.config import SETTINGS
-from quantatrade.data_loader import CACHE, load_data
+from quantatrade.data_loader import CACHE, ensure_dataset, load_data
 from quantatrade.data_diagnostics import zero_volume_flat_diagnostics
 from quantatrade.factors import factor_frame, factor_explanations, FACTOR_NAMES
 from quantatrade.decision_engine import decision_snapshot, decide
@@ -119,13 +120,23 @@ def cached_anomaly_diagnostics(raw_source: pd.DataFrame):
 
 
 try:
+    if not CACHE.is_file():
+        dataset_url = os.environ.get("QUANTX_DATA_URL")
+        if not dataset_url:
+            try:
+                dataset_url = st.secrets.get("QUANTX_DATA_URL")
+            except Exception:
+                dataset_url = None
+        ensure_dataset(CACHE, url=dataset_url)
     source_mtime_ns = CACHE.stat().st_mtime_ns if CACHE.exists() else 0
     raw, counts, source = load_dashboard_data(str(CACHE), source_mtime_ns)
 except Exception as exc:
     st.title("QuantX | 5-Factor Research Terminal")
     st.error(
-        "No cached dataset found. Run `python -m quantatrade.cli run --download` "
-        "or add a CSV at `data/raw/RELIANCE_NS.csv`. Details: " + str(exc)
+        "The pinned RELIANCE.NS dataset is unavailable. Add the historical CSV at "
+        "`data/raw/RELIANCE_NS.csv` or set `QUANTX_DATA_URL` in the environment or "
+        "Streamlit secrets. The app does not fall back to downloading newer Yahoo data. "
+        "Details: " + str(exc)
     )
     st.stop()
 

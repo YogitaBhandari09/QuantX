@@ -148,6 +148,29 @@ python scripts/gwip_study.py
 
 Downloading requires network access. The GWIP study reads only the bounded Development + Validation raw prefix and writes its own report and CSV; it does not replace the existing backtest reports.
 
+## Deploy on Streamlit Community Cloud
+
+The raw dataset is intentionally excluded from Git. Community Cloud downloads the pinned release CSV on first startup when `data/raw/RELIANCE_NS.csv` is absent, and checks its SHA-256 before installing it. An existing local file takes precedence. The app never falls back to a fresh Yahoo Finance download.
+
+1. Push the project to GitHub without `data/raw/RELIANCE_NS.csv` or `.streamlit/secrets.toml`.
+2. In [Streamlit Community Cloud](https://share.streamlit.io/), choose **Create app**, then select this repository, the branch to deploy, and `app/streamlit_app.py` as the app file.
+3. Open **Advanced settings**, select Python 3.10, and paste this TOML under **Secrets**:
+
+   ```toml
+   QUANTX_DATA_URL = "https://github.com/YogitaBhandari09/QuantX/releases/download/quantx-data-v1/RELIANCE_NS.csv"
+   ```
+
+4. Save and deploy. On startup, the app verifies the downloaded file against SHA-256 `3134AC38E9EB83FADE5A6033F3829D575F264BB78186F15CE628C5A875F39CE8` before atomically placing it at `data/raw/RELIANCE_NS.csv`.
+
+For local testing without a checked-out CSV, PowerShell can provide the same setting for the current shell:
+
+```powershell
+$env:QUANTX_DATA_URL = "https://github.com/YogitaBhandari09/QuantX/releases/download/quantx-data-v1/RELIANCE_NS.csv"
+streamlit run app\streamlit_app.py
+```
+
+If the URL is missing, the network request fails, or the checksum differs, the app shows a clear startup error and does not accept the download. See Streamlit's [deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [secrets instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management) for the current Cloud workflow.
+
 ## Judging rubric
 
 | Official category | Points | Where I show it |
