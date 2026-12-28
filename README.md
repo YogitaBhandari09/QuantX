@@ -107,15 +107,41 @@ The [Decision Anatomy walkthrough](docs/DECISION_ANATOMY.md) has the five scores
 
 The Trading Decisions tab includes a Historical Date Explorer limited to warmed-up Development and Validation rows. It displays the selected date’s actual five normalized scores, raw GWIP, its two multiplicative components, and the existing engine’s flat-state market-rule signal and explanation. The Explorer labels portfolio action unavailable because it does not reconstruct historical position or drawdown-lockout state. It does not use a next-session open or subsequent return.
 
-## Dashboard screenshots, live app, and demo
+## Dashboard
 
-No genuine dashboard screenshots are checked into this repository. After capturing the running app, I plan to place them at:
+**[Open the live QuantX app on Streamlit Community Cloud](https://quantx-research.streamlit.app/)**
 
-- `docs/screenshots/overview.png` — Overview with the latest date, decision, factor scores, and historical KPIs.
-- `docs/screenshots/factor-analysis.png` — five factor scores and the correlation heatmap.
-- `docs/screenshots/backtest-risk.png` — historical equity, drawdown, and risk cards.
+I use the dashboard to inspect the latest available-data decision, its factor breakdown, the historical simulation, and the risk rules. These screenshots show the current application; the charts and trade records are historical simulations, not live brokerage activity.
 
-**Live Streamlit app:** [Open QuantX on Streamlit Community Cloud](https://quantx-research.streamlit.app/).
+### Overview and latest decision
+
+![Overview and latest trading decision](docs/screenshots/overview.png)
+
+*The Overview brings the latest available-data signal and the historical backtest summary together.*
+
+### Five factors and correlation
+
+![Five factors, GWIP and correlation heatmap](docs/screenshots/factor-analysis.png)
+
+*The Factor Analysis tab shows the five factor scores, GWIP, and their correlation heatmap.*
+
+### Backtest performance
+
+![Historical equity and drawdown analysis](docs/screenshots/backtest-performance.png)
+
+*The Backtest Performance tab shows simulated historical equity and drawdown.*
+
+### Risk dashboard
+
+![Portfolio risk controls](docs/screenshots/risk-dashboard.png)
+
+*The Risk Dashboard shows the configured risk controls and historical portfolio risk measures.*
+
+### Historical Date Explorer
+
+![Historical decision explanations and GWIP decomposition](docs/screenshots/historical-date-explorer.png)
+
+*The Explorer explains a selected Development or Validation signal and shows GWIP's multiplicative components.*
 
 The [demo script](DEMO_SCRIPT.md) has presentation steps and 15 likely judge questions. **Demo video:** recording pending; I will add the genuine unlisted link after recording.
 
