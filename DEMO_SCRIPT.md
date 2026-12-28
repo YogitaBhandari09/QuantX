@@ -1,8 +1,8 @@
 # QuantX hackathon demo
 
-## Exact startup commands (Windows PowerShell)
+## PowerShell startup
 
-From a PowerShell window at the repository root:
+From the repository root, after installing `requirements.txt` and providing the local historical CSV:
 
 ```powershell
 Set-Location 'D:\Projects(Major)\QuantX'
@@ -10,70 +10,82 @@ python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv
 streamlit run app\streamlit_app.py
 ```
 
-The CLI validates/cleans the cached CSV, calculates factors, evaluates the chronological splits, and regenerates reports under `reports\`. It does not download data with these commands. The dashboard opens in a browser; use the actions below. If packages are not installed, first run `python -m pip install -r requirements.txt`.
+The CLI validates the CSV, evaluates chronological splits, and refreshes reports under `reports\`. These commands use the supplied file and do not request a download. Streamlit opens the research dashboard in a browser.
 
-## Four-to-five-minute presentation
+## 3:30–4:00 recording script
 
 ### 0:00–0:35 — Problem and motivation
 
-“QuantX is an explainable daily research system for RELIANCE.NS on NSE India. It turns adjusted OHLCV into a BUY, SELL, or STAY OUT signal and simulates a risk-controlled strategy. It is a historical simulation: it does not connect to a broker or execute live trades.”
+“QuantX is an explainable daily research system for RELIANCE.NS on NSE India. It turns historical adjusted OHLCV into BUY, SELL, or STAY OUT decisions, then evaluates a predefined risk-managed simulation. The dashboard shows why each signal occurred. QuantX is not a live quote service and does not place brokerage orders.”
 
-**Dashboard action:** On **Overview**, point to the latest available data date, latest data decision, and its reason. State that the displayed decision uses the last completed historical session and is not a live quote or order.
+**Show:** Overview tab. Point to the latest data date and its actual action and explanation. State that the history ends on 24 December 2026.
 
-### 0:35–1:20 — Why five factors
+### 0:35–1:15 — Five factors and GWIP
 
-“The five factors cover trend, momentum, volume accumulation, volatility regime, and gap-weighted intraday pressure. The first two describe price direction at different horizons; volume adds participation; volatility can restrain exposure to noisy regimes; GWIP measures the overnight gap together with that session’s open-to-close pressure. All scores are bounded and the configured weights are equal.”
+“The five equal-weight inputs are trend from EMA 20/50, 20-session rate of change, 20-session OBV change, ATR-based volatility regime, and Gap-Weighted Intraday Pressure. GWIP multiplies bounded overnight-gap magnitude by bounded signed open-to-close pressure. The idea is to describe how a session behaved around a gap; it is a hypothesis, not proven alpha.”
 
-**Dashboard action:** Point to the five score rows on **Overview**, then open **Factor Analysis** to show score contributions and the development-period correlation heatmap. Note the observed development momentum/volume correlation of about +0.82: it signals overlap, and is a reason for further study, not an automatic deletion rule.
+**Show:** Factor Analysis tab. Point to the five scores and the development-period correlation heatmap. Mention observed momentum-volume correlation of about +0.82 as possible overlap, not proof that a factor should be dropped.
 
-### 1:20–2:05 — Architecture and one decision
+### 1:15–2:00 — Actual BUY and STAY OUT
 
-“The pipeline is data loading and validation, causal indicator/factor calculation, state-aware decision rules, next-open backtesting, and reporting. The signal is calculated after a close. A BUY is modeled at the next session open, so the actual entry price is not known when the signal is shown.”
+“Here is a real development BUY. After the 8 April 2022 close, the score was +0.531 against a +0.25 threshold; trend was positive and volatility passed. The model entered 94 shares at the 11 April next open, ₹1,177.59. Its initial stop was ₹1,127.25. A score exit was signalled after the 5 May close and filled at the 6 May open. Net result after modeled costs was ₹297.50.”
 
-**Dashboard action:** Open **Trading Decisions**. Read the signal date, score, threshold, rule explanation, and factor readings. If the signal is not BUY, point out that the app omits a proposed entry and does not invent a position. If it is BUY, identify the reference-close entry, stop, quantity, and planned risk as estimates only; actual sizing uses the next open and prior-session ATR.
+“In validation, after the 24 December 2024 close, the score was -0.3818 and trend was -0.9451. The actual reason was ‘Trend confirmation failed’; no entry was taken.”
 
-### 2:05–2:55 — Risk-management demonstration
+**Show:** Open [Decision Anatomy](docs/DECISION_ANATOMY.md) or explain the documented exact readings. Emphasize signal date versus next-open execution date. Do not suggest these examples represent the average trade.
 
-“Position sizing targets 0.5% of equity at the initial stop and also observes cash and a 95% exposure cap. The protective stop is two ATR from entry. If price opens below a stop, the simulation exits at the open, so realized loss can exceed the plan. A 10% drawdown lockout blocks new entries and schedules liquidation at the next open.”
+### 2:00–2:45 — Dashboard and historical evaluation
 
-**Dashboard action:** Open **Risk Dashboard**. Show planned-risk settings, maximum observed drawdown, and the gap-risk notice. Clarify that the historical periods never triggered the 10% lockout; deterministic tests cover that path. All portfolio figures are simulated.
+“The dashboard separates the latest available-data signal from historical simulated trades. Performance and risk pages use final-holdout history; Research & Validation shows chronological split metrics, five-factor ablation, and cost sensitivity. Development return was +2.81% versus buy-and-hold +12.66%; validation was +0.26% versus +29.13%; final test was -0.99% versus -22.04%. QuantX was much less exposed and underperformed during the rising development and validation periods.”
 
-### 2:55–3:55 — Historical evaluation
+**Show:** Backtest Performance for the equity and drawdown curves, then Research & Validation for the split table. State the actual trade counts: 8, 3, and 2.
 
-“The data is split chronologically into development, validation, and a final holdout. In development QuantX returned +2.81% versus buy-and-hold +12.66%; validation was +0.26% versus +29.13%; final holdout was -0.99% versus -22.04%. The lower drawdown came with much lower exposure and substantial underperformance in the first two periods. Validation has only three trades, so these are not strong statistical conclusions.”
+### 2:45–3:25 — Risk management and limits
 
-**Dashboard action:** Open **Backtest Performance** for the historical final-test curve, then **Research & Validation** for split metrics, benchmark, leave-one-factor-out results, and commission sensitivity. Mention GWIP omission reduced validation return to about -0.25%, while removing volatility raised it to about +0.61%; do not call either factor proven or useless from three trades.
+“Sizing targets 0.5% of equity at the initial 2-ATR stop, including modeled round-trip cost allowance, and is capped by cash and 95% exposure. An open below the stop is modeled at that open, so realized risk can exceed the plan. A 10% peak-to-trough drawdown threshold blocks new entries and schedules liquidation at the next open. It was not triggered in these historical periods.”
 
-### 3:55–4:35 — Limits and next improvements
+**Show:** Risk Dashboard and its gap-risk notice. Mention the two excluded zero-volume flat-OHLC records and that the source is third-party adjusted daily data. The final test has only two trades, so the smaller drawdown does not establish reliable protection.
 
-“This is a one-stock, daily-bar study using third-party adjusted prices. Slippage and commissions are modeled assumptions; daily bars cannot reveal intraday order or liquidity. The final holdout has two trades. Next I would collect independent periods and instruments, verify fees and execution assumptions, and pre-register a small set of hypotheses before another evaluation. I would not select a model from this small sample.”
+### 3:25–4:00 — Close
 
-**Dashboard action:** Return to **Overview** and point to source, data date, and the historical-simulation label. Close by stating that no return is guaranteed.
+“QuantX makes the decision rules, costs, and risk assumptions visible. It does not guarantee returns. Next work should gather independent out-of-sample evidence and improve execution realism before changing the model. The current five-factor baseline remains unchanged because this sample does not justify selecting a different configuration.”
 
-## Likely judge questions and accurate answers
+## Recording checklist
 
-1. **Why five factors?** They represent complementary views: trend and momentum from price, volume accumulation, volatility regime, and gap/intraday pressure. Five is a design choice, not a proven optimum; momentum and volume are correlated.
-2. **Why GWIP?** It combines absolute overnight gap size relative to prior ATR with signed open-to-close pressure, `tanh(|gap/ATR|) × tanh((close-open)/ATR)`. It is intended to capture a gap and its same-session pressure together. Its validation ablation was negative when omitted, but only three baseline validation trades make that evidence weak.
-3. **Why EMA 20/50?** They provide a medium/long daily trend comparison with different smoothing horizons. They were retained as a transparent baseline, not selected by unrestricted optimization; the bounded EMA alternatives were not enough to justify a change.
-4. **Why ROC?** Twenty-session rate of change gives a direct, dimensionless price-momentum measure. It is bounded with `tanh(ROC/scale)` so outliers do not dominate the combined score.
-5. **Why OBV?** On-balance volume accumulates volume according to the sign of close-to-close movement. The implementation compares its 20-session change with typical volume to create a bounded participation score. It is noisy and highly correlated with momentum in this sample.
-6. **Why ATR?** ATR summarizes true range, including gaps. It scales the trend and GWIP inputs, defines the 2×ATR protective stop, and informs position sizing. It does not predict the next loss or guarantee a stop fill.
-7. **Why does the strategy underperform buy-and-hold?** It spent little time invested (about 6.6% average development exposure and 5.6% validation exposure) and missed much of the strong development/validation rise. It reduced historical volatility and drawdown but sacrificed return; that tradeoff is not automatically favorable.
-8. **Why so few trades?** Entry requires a positive trend, permitted volatility, sufficient combined score, and completed factor warm-up. The trend gate was the most common first blocker in the signal audit; additional candidate days occurred while a long was already open. Only 8, 3, and 2 positions closed in the three respective periods.
-9. **How is look-ahead bias prevented?** Each decision uses factors available at a completed close and the backtest applies it at the next open. Stops use ATR from the prior signal session. Development/validation/final-test splits are chronological; the final period is not used for selection.
-10. **How is position size calculated?** The risk budget is equity × 0.5%. Per-share risk is entry-to-stop distance plus the configured entry and exit cost allowance. Shares are the minimum permitted by risk budget, cash, and the 95% exposure cap, rounded down to whole shares.
-11. **How are gaps handled?** If the open is at or below the stop, the modeled exit is at the open, which may be worse than the stop. If the open is above it but the daily low crosses the stop, the model uses the stop price. Real fills can differ, and daily OHLC does not show the intraday path.
-12. **Why adjusted OHLC?** The cached source came from Yahoo Finance with adjusted OHLC requested to account for corporate actions in a consistent historical series. It is third-party data, not exchange-certified, and adjustments can differ from executable prices.
-13. **How are transaction costs modeled?** Baseline uses 5 bp commission plus 5 bp slippage per side, with 0 bp other fees; costs are charged on entry and exit notionals. Commission sensitivity tests 5, 10, and 20 bp per side plus configured slippage. These are assumptions, not a verified broker or statutory tariff.
-14. **How is the model evaluated?** Chronological 60/20/20 development, validation, and final holdout runs report returns and risk metrics against same-period buy-and-hold. Validation includes factor ablation and cost sensitivity. Results are descriptive; 8/3/2 trades are too few for strong statistical claims.
-15. **What would you improve next?** Gather more independent out-of-sample periods and multiple instruments; improve execution and cost realism; analyze the momentum-volume overlap; define pre-registered hypotheses and uncertainty intervals; and only then evaluate a controlled change. Do not tune to the final holdout.
+- [ ] Run the exact CLI command and confirm it completes before opening the dashboard.
+- [ ] Start Streamlit and verify the page loads without an error banner.
+- [ ] Keep the browser clear of personal tabs, notifications, terminals, and credentials.
+- [ ] Show the actual data-as-of date and clearly identify the app as historical simulation.
+- [ ] Use the exact BUY/EXIT and STAY OUT records documented in `docs/DECISION_ANATOMY.md`.
+- [ ] Show performance, drawdown, exposure, and trade counts together; say the strategy underperformed buy-and-hold in development and validation.
+- [ ] State that fees/slippage are assumptions and gaps can exceed planned stop risk.
+- [ ] Keep the recording between 3 and 4 minutes; do not imply live brokerage execution.
+- [ ] Upload as Unlisted to YouTube or to the intended Google Drive destination, then replace the README placeholder with the genuine link.
 
-## Optional 15-minute finalist call: controlled config demonstration
+## Likely judge questions
 
-The repository baseline is `entry_threshold: float = 0.25` in `quantatrade/config.py`. If demonstrating a live edit, explain that it is temporary and is not an adopted model change. In the editor change only `0.25` to `0.30`, save, then from PowerShell run:
+1. **Why five factors?** They represent trend, momentum, volume participation, volatility regime, and gap/intraday pressure. Five is a transparent design choice, not an empirically proven optimum.
+2. **Why GWIP?** It combines absolute overnight gap relative to prior ATR with signed open-to-close pressure. Its validation removal reduced return in this small sample, which is weak evidence rather than proof of alpha.
+3. **Why EMA 20/50?** They give two transparent daily smoothing horizons for trend direction. They were retained as a baseline, not chosen by unrestricted final-test optimization.
+4. **Why ROC?** Twenty-session rate of change is a direct price-momentum measure, bounded in the factor score to limit outlier influence.
+5. **Why OBV?** It accumulates volume based on the sign of close-to-close movement. Here its 20-session change is normalized by typical volume; it is correlated with momentum in this sample.
+6. **Why ATR?** ATR includes true range gaps and supports normalization, the 2-ATR stop, and position sizing. It does not predict future losses or guarantee a stop fill.
+7. **Why underperform buy-and-hold?** Average exposure was about 6.6% in development and 5.6% in validation, so the strategy missed much of the rising market. Lower volatility and drawdown came with lower returns.
+8. **Why so few trades?** A BUY needs factor warm-up, combined score at least 0.25, positive trend, and volatility percentile at most 90%; the strategy is long-only and allows only one position.
+9. **How is look-ahead bias limited?** Signals use completed-session values and execute at the next open. Stop sizing uses prior-session ATR. Splits are chronological; final-test results are reported, not used to choose settings.
+10. **How is size calculated?** Shares are bounded by equity × 0.5% planned risk divided by per-share stop distance plus modeled round-trip cost allowance, then capped by cash and 95% exposure and rounded down.
+11. **How are gaps handled?** If the session opens through the stop, the simulated exit is at the open. Otherwise a daily low crossing the stop uses the stop price. Actual fills can differ.
+12. **Why adjusted OHLC?** The supplied Yahoo Finance history requested adjusted daily OHLC for a consistent corporate-action-adjusted series. It is third-party and not exchange-certified; those prices may not equal executable prices.
+13. **How are costs modeled?** Baseline is 5 bp commission plus 5 bp slippage per side and 0 bp other fees. Validation sensitivity uses 5, 10, and 20 bp commission per side plus configured slippage. These are assumptions, not verified tariffs.
+14. **How is it evaluated?** Chronological 60/20/20 development, validation, and final-test splits are compared with same-period cash-funded buy-and-hold. Validation includes five leave-one-factor-out runs and cost sensitivity.
+15. **What next?** Collect independent out-of-sample periods, verify execution and fees, investigate factor overlap, and pre-register a bounded hypothesis before any further model selection.
+
+## Optional finalist call: temporary configuration demonstration
+
+`quantatrade/config.py` currently sets `entry_threshold: float = 0.25`. If asked to demonstrate a small live edit, first show the baseline value and results, change only `0.25` to `0.30`, save, and rerun:
 
 ```powershell
 python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv
 ```
 
-Compare the changed split metrics with the baseline printed before the edit. To restore the baseline, return the value to `0.25`, save, and rerun the same CLI command. If the dashboard is open, stop it with Ctrl+C and restart `streamlit run app\streamlit_app.py`. Do not treat either run as evidence for choosing parameters, and do not change the raw CSV.
+Label this as a temporary demonstration, not an adopted strategy change or evidence for selecting a threshold. Restore `0.25`, save, and rerun. If the app is running, stop it with Ctrl+C and restart `streamlit run app\streamlit_app.py`.

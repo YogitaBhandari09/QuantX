@@ -2,6 +2,19 @@
 
 **Every signal explained. Every risk assumption visible.**
 
+## 30-second judge quick view
+
+| Item | QuantX |
+|---|---|
+| Product / market | RELIANCE.NS / NSE India |
+| Data | Daily adjusted OHLCV, 24 Dec 2021–24 Dec 2026; 1,234 retained sessions |
+| Current verification | 23 tests passed in the latest full run; see [verification report](reports/FINAL_VERIFICATION_SUMMARY.md) |
+| Historical returns | Development +2.81% / validation +0.26% / final test -0.99% |
+| Demo | **Recording pending** — add the genuine unlisted video link here |
+| One-page design | [Design and limitations PDF](DESIGN_AND_LIMITATIONS.pdf) |
+
+The latest available market data ends on **24 December 2026**. QuantX is a historical research platform, not a real-time trading system.
+
 QuantX is a deterministic research system for daily **RELIANCE.NS** data on NSE India. It turns adjusted OHLCV into an explainable **BUY**, **SELL**, or **STAY OUT** decision, sizes hypothetical positions against predefined risk limits, and evaluates the rules with a chronological historical backtest.
 
 QuantX is a research simulation. It has no brokerage connection and does not place trades.
@@ -92,6 +105,25 @@ The local raw CSV contains **1,236 rows**. Two zero-volume, flat-OHLC records da
 
 QuantX underperformed buy-and-hold in development and validation. In the final test, both lost money; QuantX’s smaller loss coincided with much lower market exposure. Lower drawdown alone does not establish a better strategy. With only 8, 3, and 2 trades in the respective periods, these results are too sparse for strong conclusions. They are historical results, not a forecast or guarantee of future performance.
 
+### Comparable risk view
+
+These statistics are recomputed from each strategy's daily equity curve over the **same dates**, with the same initial capital and the same maximum-drawdown and daily-return formulas. Average exposure is mean daily close exposure; time in market is the fraction of sessions with shares held at the close. The buy-and-hold benchmark remains invested at each session close. Sharpe and Sortino are annualized from daily returns; volatility is annualized standard deviation. They are descriptive and not reliable estimates from these short, sparse strategy histories.
+
+| Period | Strategy | Avg. exposure | Close sessions invested | Max drawdown | Ann. volatility | Sharpe | Sortino |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Development | QuantX | 6.64% | 38.1% | -2.53% | 2.32% | 0.42 | 0.67 |
+|  | Buy-and-hold | 99.94% | 100.0% | -24.44% | 22.62% | 0.29 | 0.42 |
+| Validation | QuantX | 5.63% | 42.1% | -1.47% | 1.53% | 0.18 | 0.27 |
+|  | Buy-and-hold | 99.96% | 100.0% | -11.81% | 19.51% | 1.44 | 2.37 |
+| Final test | QuantX | 1.40% | 10.5% | -1.20% | 0.99% | -1.03 | -1.23 |
+|  | Buy-and-hold | 99.84% | 100.0% | -26.90% | 24.76% | -0.88 | -1.31 |
+
+QuantX underperformed in the rising development and validation periods primarily because its low exposure missed much of the advance. The final-test loss was also accompanied by very low exposure; two trades cannot establish reliable downside protection. QuantX was not simply “better” because its drawdown was smaller.
+
+### Decision anatomy: real development and validation records
+
+The short [decision walkthrough](docs/DECISION_ANATOMY.md) replays the documented development and validation splits from the checked-in CSV and current baseline configuration. It separates after-close signal dates from next-open fills and gives actual BUY-to-EXIT and STAY OUT examples. It does not use the final-test period for examples or tuning.
+
 ## Dashboard
 
 Run the Streamlit app to inspect:
@@ -106,7 +138,7 @@ The latest decision is calculated from the last available historical close; it i
 
 **Demo video:** _Link to be added when a genuine demo recording is available._
 
-**Dashboard screenshots:** _Add genuine Streamlit screenshots here when available._ No screenshots are currently checked into this repository.
+**Dashboard screenshots:** No screenshot files are currently checked into the repository. To capture genuine views, run the app with `streamlit run app\streamlit_app.py`, open the local URL, and use the tabs **Overview**, **Factor Analysis**, and **Backtest Performance** (or **Risk Dashboard**) to capture the actual interface. Save the files as `docs/screenshots/overview.png`, `docs/screenshots/factor-analysis.png`, and `docs/screenshots/backtest-risk.png`; do not substitute rendered report graphics for app screenshots.
 
 ## Tech stack
 
@@ -215,6 +247,8 @@ QuantX/
 - [Factor correlation matrix](reports/factor_correlations.csv) and [validation ablation](reports/factor_ablation_validation.csv).
 - [Final requirement compliance review](reports/FINAL_REQUIREMENT_COMPLIANCE.md) — maps verified Problem 1 requirements to repository evidence and limitations.
 - [Final verification summary](reports/FINAL_VERIFICATION_SUMMARY.md) — reproducibility and data-integrity checks.
+- [One-page design and limitations PDF](DESIGN_AND_LIMITATIONS.pdf) — design, factors, risk, results, omissions, and AI-use summary.
+- [Decision anatomy](docs/DECISION_ANATOMY.md) — reproducible development BUY/EXIT and validation STAY OUT records.
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md), [design and limitations](DESIGN_AND_LIMITATIONS.md), [demo script and judge Q&A](DEMO_SCRIPT.md), and [AI usage log](AI_USAGE_LOG.md).
 - [Zero-volume anomaly report](data/reports/RELIANCE_data_anomalies.csv).
 

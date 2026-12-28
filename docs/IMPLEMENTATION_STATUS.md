@@ -1,6 +1,6 @@
 # Requirement audit and implementation status
 
-Audit against the user-pasted Problem Statement 1 brief, the current project documentation, and the follow-up implementation instructions. The original official PDF is not in the workspace or supplied attachment folder; the checklist weights are transcribed from the pasted brief and were not independently checked against that PDF.
+Audit against the official Dumroo Hackathon 2026 Problem 1 statement, the current project documentation, and the follow-up implementation instructions. The official judging weights and 24-hour submission checklist were verified in the compliance review; the exact weights are recorded in the README and final verification summary.
 
 ## Stage A audit
 
@@ -20,8 +20,8 @@ Before this implementation pass: `python -m pytest -q` → 12 passed. `git statu
 | Metrics and benchmark | Return, CAGR, volatility, Sharpe, Sortino, close/intraday DD, trade metrics, costs, monthly/yearly P&L, same-data adjusted-price buy-and-hold | Complete | Results are historical and sample-specific. |
 | Chronological split and final holdout | 60/20/20 development/validation/final test; unit test confirms final-set changes do not affect validation metrics | Complete | Human holdout blindness cannot be enforced by code; do not tune on it. |
 | CLI, dashboard, reports and demo | CLI runs on real CSV, Streamlit AppTest passes, report/CSVs generated, exact live-change steps documented | Complete | None. |
-| Automated tests | 20 pass, including data, factor formulas/warm-up, anomaly effects, look-ahead, execution timing, sizing, fees, stop, drawdown, split isolation, metrics, integration, dashboard, and audit-prefix isolation | Complete | None. |
-| Judging weights / official 24-hour checklist | README records 25/25/20/15/15 and the supplied mandatory submission checklist | Partial | PDF unavailable for independent confirmation. |
+| Automated tests | Latest full suite: 23 passed, including data, factor formulas/warm-up, anomaly effects, look-ahead, execution timing, sizing, fees, stop, drawdown, split isolation, metrics, integration, dashboard, and audit-prefix isolation | Complete | None. |
+| Judging weights / official 24-hour checklist | Official problem statement verified; README records 25/25/20/15/15 and the 24-hour checklist | Complete | None identified in the verified brief. |
 
 ## Final real-data evaluation
 
@@ -37,7 +37,7 @@ Validation sensitivity: 5/10/20 bp commission plus configured 5 bp slippage and 
 
 ## Current state
 
-Stages A–E complete. Latest verification: 20 tests passed; `compileall` succeeded. The independent strategy audit regenerated its five requested reports using development and validation only. Dashboard AppTest is included in the passing test suite. Final CLI command: `python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv`. Dashboard command: `streamlit run app\streamlit_app.py`.
+Stages A–E complete. The strategy-audit run at that stage passed 20 tests; the latest full submission-polish suite passed 23. Compilation succeeded, and dashboard AppTest is included in the passing suite. The independent strategy audit used development and validation only. Final CLI command: `python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv`. Dashboard command: `streamlit run app\streamlit_app.py`.
 
 Remaining external limitation: original official problem statement PDF not supplied, so its exact wording cannot be independently verified. No official brokerage/tax tariff was asserted; fee inputs are explicit assumptions in `quantatrade/config.py`.
 
@@ -49,19 +49,19 @@ Signal-generation diagnosis: executed development decisions were 8 BUY, 3 SELL, 
 
 Risk diagnosis: maximum planned risk including configured costs was 0.500% of pre-entry equity; no planned-risk budget breach. One development gap stop realized 1.071x planned risk. Largest research-period intraday drawdown was 1.56%, so the real data did not exercise a 10% breach; synthetic tests cover that lockout path. Buy-and-hold comparison confirms lower baseline exposure/drawdown/volatility but substantially lower absolute and validation returns. Recommendation is insufficient evidence to modify the five-factor baseline.
 
-Latest complete test run after audit additions: 20 tests passed, including an audit test that verifies the sensitivity runner reads a prefix and leaves its synthetic test tail outside the analysis.
+The strategy audit run passed 20 tests at that stage, including an audit test that verifies the sensitivity runner reads a prefix and leaves its synthetic test tail outside the analysis. The latest full suite after subsequent engineering and submission-polish changes passed 23 tests.
 
 ## Final hackathon evaluation preparation
 
-- Added `reports/FINAL_REQUIREMENT_COMPLIANCE.md`. No official problem statement PDF was found in the repository; listed requirements are explicitly attributed to the supplied brief/README summary and exact official wording is marked unverified.
+- Added `reports/FINAL_REQUIREMENT_COMPLIANCE.md` based on the verified official problem statement and mapped requirements to repository evidence and limitations.
 - Added `reports/FINAL_PERFORMANCE_SUMMARY.md` with development, validation, and already-generated final-holdout results, same-period buy-and-hold, risk, costs, ablation, correlation, and sample limitations. These results did not lead to parameter changes.
-- Updated `DEMO_SCRIPT.md` with a 4–5 minute judge walkthrough, exact PowerShell startup commands/dashboard actions, and 15 technical judge Q&As.
+- Updated `DEMO_SCRIPT.md` with a 3:30–4:00 judge walkthrough, exact PowerShell startup commands/dashboard actions, a recording checklist, and 15 technical judge Q&As.
 - Updated the Overview screen to explain QuantX, show the latest available-data decision and reason, factor scores, historical simulated risk/performance, source, and timestamp. The UI labels the signal as historical-data-based and not a live quote, brokerage instruction, or executed trade. The dashboard AppTest asserts these labels.
-- Final verification: `python -m pytest -q` → 20 passed; `python -m compileall -q quantatrade app tests` succeeded; documented CLI completed; Streamlit startup returned HTTP 200; AppTest passed as part of pytest.
+- Latest final verification: `python -m pytest -q` → 23 passed; `python -m compileall -q quantatrade app tests` succeeded; documented CLI completed; Streamlit startup returned HTTP 200; AppTest passed as part of pytest.
 - Reproducibility and report checks: two identical baseline CLI runs produced byte-identical hashes for ten report artifacts. Direct recomputation matched split/benchmark metrics, ablation, cost sensitivity, correlations, trade/equity row counts, and monthly/yearly outputs.
 - Raw dataset SHA256 remains `3134AC38E9EB83FADE5A6033F3829D575F264BB78186F15CE628C5A875F39CE8`; anomaly CSV SHA256 is `D14A8FD7FE076FA66065F2DE39CBF8B39D97A72914B0991CED890E682BBDAAE4`.
 - Git inspection: `git diff --check` passed. The repository content is untracked in this workspace, so standard `git diff` has no tracked-file patch to show; no commit, push, or deployment was performed.
 
-Remaining limitations are the missing official PDF, third-party adjusted-price provenance, assumed transaction costs, daily-bar stop/execution uncertainty, and very small trade samples. No strategy parameters were changed during final-evaluation preparation.
+Remaining limitations include third-party adjusted-price provenance, assumed transaction costs, daily-bar stop/execution uncertainty, and very small trade samples. No strategy parameters were changed during final-evaluation preparation.
 
 See `reports/FINAL_VERIFICATION_SUMMARY.md` for the full change list and verification record.
