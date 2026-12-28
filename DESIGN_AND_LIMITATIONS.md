@@ -1,12 +1,18 @@
 # QuantX - Explainable Five-Factor Trading Decision System
 
-**Dumroo Hackathon 2026 — Problem 1: 5-Factor Trading Decision System**
-
-24-hour event: 27 Dec 2026, 7 PM to 28 Dec 2026, 7 PM IST.
-
-Judging points: decision system and factors 25, backtest quality 25, code quality 20, risk management 15, demo and explanation (including AI log) 15. An original factor earns no extra points; it may act as a tiebreaker between close entries.
+Built for Dumroo Hackathon 2026, Problem 1: a five-factor trading decision system.
 
 I built QuantX to explore whether five explainable market factors could support systematic trading decisions. It evaluates RELIANCE.NS on NSE India using adjusted daily OHLCV, explains BUY, SELL, and STAY OUT signals, and tests the rules as a historical simulation. It does not connect to a broker or place orders.
+
+```mermaid
+flowchart LR
+    A["Adjusted daily OHLCV (RELIANCE.NS)"] --> B["Indicators: EMA, ROC, OBV, ATR"]
+    B --> C["Five normalized factors (equal 20% weights)"]
+    C --> D["Combined score → BUY / SELL / STAY OUT"]
+    D --> E["Risk manager: size, ATR stop, drawdown lockout"]
+    E --> F["Next-open historical backtest"]
+    F --> G["Metrics, reports, and Streamlit dashboard"]
+```
 
 ## Design
 

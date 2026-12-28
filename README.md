@@ -6,6 +6,15 @@ I built QuantX to explore whether five explainable market factors could support 
 
 **[Open QuantX on Streamlit Community Cloud](https://quantx-research.streamlit.app/)**
 
+```mermaid
+flowchart LR
+    A["Daily OHLCV data"] --> B["Five explainable factors"]
+    B --> C["BUY / SELL / STAY OUT decision"]
+    C --> D["Risk controls & position sizing"]
+    D --> E["Historical backtest"]
+    E --> F["Streamlit dashboard"]
+```
+
 ## Dashboard preview
 
 The dashboard separates the latest available-data signal from historical backtest results. The charts and trade records below are simulations, not live brokerage activity.

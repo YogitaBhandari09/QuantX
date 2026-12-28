@@ -1,10 +1,10 @@
 # Final verification summary
 
-## Official hackathon details
+## What was verified
 
-The official Dumroo Hackathon 2026 Problem 1 PDF has been verified. Problem 1 is **5-Factor Trading Decision System**. The 24-hour competition window was **27 December 2026, 7:00 PM IST to 28 December 2026, 7:00 PM IST**. Judging weights: decision system and factors 25 points, backtest quality 25, code quality 20, risk management 15, demo and explanation (including AI log) 15. An original factor earns no extra points and may be used as a tiebreaker between close entries.
+This covers Dumroo Hackathon 2026, Problem 1: a five-factor trading decision system. The brief asked for design, limitations, deliberate omissions with reasons, and an AI usage summary — all captured in `DESIGN_AND_LIMITATIONS.md` and `AI_USAGE_LOG.md`.
 
-The one-page `DESIGN_AND_LIMITATIONS.pdf` covers design, limitations, deliberate omissions and reasons, plus an AI usage summary. It was rendered and verified as exactly one A4 page (MediaBox 595.28 × 841.89 points). See `DESIGN_AND_LIMITATIONS.md` and `AI_USAGE_LOG.md` for the source and full log.
+The one-page `DESIGN_AND_LIMITATIONS.pdf` was rendered and verified as exactly one A4 page (MediaBox 595.28 × 841.89 points).
 
 ## Test and execution verification
 
