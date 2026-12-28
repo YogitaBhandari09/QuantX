@@ -168,7 +168,7 @@ streamlit run app\streamlit_app.py
 python -m pytest -q
 ```
 
-The CLI writes Markdown and CSV results into `reports/`. The local market-data CSV is ignored by Git; do not add it when publishing the repository. The latest verified test run completed with **20 passed**.
+The CLI writes Markdown and CSV results into `reports/`. The local market-data CSV is ignored by Git; do not add it when publishing the repository. The latest verified test run completed with **23 passed**.
 
 ## Project structure
 

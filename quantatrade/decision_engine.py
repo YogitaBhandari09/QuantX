@@ -18,7 +18,13 @@ def decide(row: pd.Series, in_position: bool, settings: Settings = SETTINGS, ena
     if (enabled_factors is None or "volatility_regime" in enabled_factors) and float(row.vol_percentile) > settings.max_volatility_percentile:
         return "STAY OUT", f"Volatility filter blocked entry ({row.vol_percentile:.0%} percentile)."
     if score >= settings.entry_threshold:
-        return "BUY", f"Score {score:+.2f} meets {settings.entry_threshold:+.2f}; trend is positive and volatility is permitted."
+        gates = []
+        if enabled_factors is None or "trend" in enabled_factors:
+            gates.append("trend is positive")
+        if enabled_factors is None or "volatility_regime" in enabled_factors:
+            gates.append("volatility is permitted")
+        context = "; " + " and ".join(gates) if gates else "; trend and volatility gates are disabled in this ablation"
+        return "BUY", f"Score {score:+.2f} meets {settings.entry_threshold:+.2f}{context}."
     return "STAY OUT", f"Factor agreement insufficient: score {score:+.2f} below entry threshold {settings.entry_threshold:+.2f}."
 
 
@@ -27,7 +33,12 @@ def decision_snapshot(row: pd.Series, equity: float, cash: float, peak_equity: f
                       risk_locked: bool = False,
                       settings: Settings = SETTINGS) -> dict:
     """Explain current flat/holding decision without pretending next open is known."""
-    action, reason = decide(row, in_position, settings)
+    risk_locked = bool(risk_locked or row.get("risk_locked", False))
+    if risk_locked:
+        action = "SELL" if in_position else "STAY OUT"
+        reason = "Portfolio drawdown lockout is active; new entries are blocked and any open position is scheduled for liquidation at the next open."
+    else:
+        action, reason = decide(row, in_position, settings)
     threshold = settings.exit_threshold if in_position else settings.entry_threshold
     close_reference = float(row.Close) if pd.notna(row.get("Close")) else None
     estimated_stop = estimated_quantity = planned_risk = None
@@ -63,6 +74,6 @@ def decision_snapshot(row: pd.Series, equity: float, cash: float, peak_equity: f
         "available_cash": cash,
         "portfolio_drawdown": equity / peak_equity - 1 if peak_equity > 0 else 0.0,
         "current_shares": current_shares,
-        "risk_limit_locked": bool(row.get("risk_locked", False)),
+        "risk_limit_locked": risk_locked,
         "execution_note": "Displayed entry/stop/quantity are reference estimates at the latest close; actual entry and stop are set from the next open and prior ATR.",
     }

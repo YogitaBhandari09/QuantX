@@ -9,7 +9,7 @@ The required one-page deliverable covers design, limitations, deliberate omissio
 ## Test and execution verification
 
 - Command: `python -m pytest -q`
-- Result: **20 passed** (canonical count from the final documentation audit run).
+- Result: **23 passed** (final engineering audit run).
 - `python -m compileall -q quantatrade app tests`: succeeded in the final-evaluation verification.
 - `python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv`: completed; repeated identical runs produced byte-identical output for ten report artifacts.
 - Direct recomputation matched the split and buy-and-hold metrics, validation ablation, cost sensitivity, factor correlations, trade/equity row counts, and monthly/yearly report values.

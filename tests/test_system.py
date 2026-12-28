@@ -36,6 +36,15 @@ def test_clean_duplicates_missing_and_invalid_rows():
     assert len(cleaned) == 3
 
 
+def test_clean_rejects_infinite_ohlcv_values():
+    frame = sample_data(4)
+    frame["Volume"] = frame["Volume"].astype(float)
+    frame.loc[2, "Volume"] = np.inf
+    cleaned, counts = clean_ohlcv(frame)
+    assert counts["rows_dropped_invalid_ohlc"] == 1
+    assert pd.Timestamp(frame.loc[2, "Date"]) not in cleaned.index
+
+
 def test_zero_volume_flat_bar_is_excluded_before_indicators():
     frame = sample_data(5)
     frame.loc[2, ["Open", "High", "Low", "Close"]] = frame.loc[1, "Close"]
@@ -89,6 +98,15 @@ def test_decision_transitions_and_thresholds():
     assert decide(row, False)[0] == "STAY OUT"
 
 
+def test_ablation_buy_explanation_only_claims_enabled_gates():
+    row = pd.Series({"ready": True, "score": .3, "trend": -.4, "vol_percentile": .99})
+    action, reason = decide(row, False, enabled_factors={"momentum", "volume_accumulation", "gap_pressure"})
+    assert action == "BUY"
+    assert "trend is positive" not in reason
+    assert "volatility is permitted" not in reason
+    assert "gates are disabled" in reason
+
+
 def test_decision_snapshot_is_explicit_about_unknown_fill_and_target():
     row = pd.Series({"ready": True, "score": .3, "trend": .4, "momentum": .2, "volume_accumulation": .3,
                      "volatility_regime": .1, "gap_pressure": .2, "vol_percentile": .5, "Close": 100.0, "atr": 2.0,
@@ -101,6 +119,19 @@ def test_decision_snapshot_is_explicit_about_unknown_fill_and_target():
     assert details["planned_risk_at_reference_close"] <= 1_000_000 * SETTINGS.risk_fraction
     assert details["profit_target"] is None
     assert details["expected_risk_reward"] is None
+
+
+def test_decision_snapshot_explains_and_enforces_drawdown_lockout():
+    row = pd.Series({"ready": True, "score": .8, "trend": .5, "momentum": .2, "volume_accumulation": .3,
+                     "volatility_regime": .1, "gap_pressure": .2, "vol_percentile": .5, "Close": 100.0, "atr": 2.0,
+                     "ema20": 101, "ema50": 100, "roc20": .03, "obv_change": 1000, "volume_mean": 10000,
+                     "volatility": .02, "gap_magnitude_atr": .2, "intraday_pressure_atr": .1})
+    flat = decision_snapshot(row, 1_000_000, 1_000_000, 1_100_000, risk_locked=True)
+    held = decision_snapshot(row, 1_000_000, 0, 1_100_000, in_position=True, current_shares=100, risk_locked=True)
+    assert flat["action"] == "STAY OUT"
+    assert held["action"] == "SELL"
+    assert flat["risk_limit_locked"] and held["risk_limit_locked"]
+    assert "lockout is active" in flat["reason"]
 
 
 def test_position_sizing_respects_risk_cash_and_exposure():
@@ -142,11 +173,15 @@ def test_drawdown_lockout_and_split_order():
 
 def test_drawdown_limit_blocks_future_entries():
     idx = pd.bdate_range("2024-01-01", periods=4)
-    x = pd.DataFrame({"Open": [100, 100, 75, 70], "High": [101, 101, 76, 71], "Low": [99, 99, 74, 69], "Close": [100, 100, 75, 70],
+    x = pd.DataFrame({"Open": [100, 100, 100, 100], "High": [101, 101, 101, 101], "Low": [99, 99, 98, 99], "Close": [100, 100, 99, 100],
                       "atr": [2] * 4, "score": [.3] * 4, "ready": [True] * 4, "trend": [.5] * 4, "vol_percentile": [.5] * 4}, index=idx)
-    curve, _ = run_backtest(x, Settings(max_drawdown=.005, commission_bps_per_side=0, slippage_bps_per_side=0))
+    curve, _ = run_backtest(x, Settings(max_drawdown=.001, commission_bps_per_side=0, slippage_bps_per_side=0))
     assert curve.risk_locked.any()
-    assert curve.loc[curve.risk_locked, "shares"].eq(0).all()
+    assert curve.iloc[1].shares > 0  # Lock triggers intraday; liquidation is next open.
+    assert curve.iloc[2].shares == 0
+    assert curve.iloc[2].signal == "SELL"
+    assert "lockout is active" in curve.iloc[2].reason
+    assert curve.iloc[-1].signal == "STAY OUT"
 
 
 def test_full_pipeline_integration_on_synthetic_bars(tmp_path):

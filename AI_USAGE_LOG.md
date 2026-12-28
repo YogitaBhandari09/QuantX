@@ -18,4 +18,4 @@ AI assistance was used to inspect the pasted hackathon instructions, audit the e
 
 ## Verification
 
-The local Python 3.10 suite has **20 passing tests**, including synthetic unit/integration tests and a Streamlit AppTest (`python -m pytest -q`, final documentation audit). The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.
+The local Python 3.10 suite has **23 passing tests**, including synthetic unit/integration tests and a Streamlit AppTest (`python -m pytest -q`, final engineering audit). The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.

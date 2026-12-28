@@ -32,6 +32,13 @@ def run_backtest(frame: pd.DataFrame, settings: Settings = SETTINGS, factor_colu
         prior = x.iloc[i - 1] if i else None
         was_in_position = shares > 0
         signal, reason = decide(prior, was_in_position, settings, set(factor_columns) if factor_columns is not None else None) if prior is not None else ("STAY OUT", "No prior completed session.")
+        if locked:
+            if shares:
+                signal = "SELL"
+                reason = "Portfolio drawdown lockout is active; the open position is scheduled for liquidation at this session's open."
+            else:
+                signal = "STAY OUT"
+                reason = "Portfolio drawdown lockout is active; new entries are blocked."
         open_price = float(bar.Open)
         actual_entry_price = actual_exit_price = None
         filled_quantity = 0

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 REQUIRED = ["Open", "High", "Low", "Close", "Volume"]
@@ -26,7 +27,8 @@ def clean_ohlcv(frame: pd.DataFrame, drop_zero_volume_flat: bool = True) -> tupl
     before = len(df)
     df = df.dropna(subset=REQUIRED)
     counts["rows_dropped_missing"] = before - len(df)
-    valid = (df["Open"] > 0) & (df["High"] > 0) & (df["Low"] > 0) & (df["Close"] > 0) & (df["Volume"] >= 0)
+    valid = np.isfinite(df[REQUIRED]).all(axis=1)
+    valid &= (df["Open"] > 0) & (df["High"] > 0) & (df["Low"] > 0) & (df["Close"] > 0) & (df["Volume"] >= 0)
     valid &= (df["High"] >= df[["Open", "Close", "Low"]].max(axis=1))
     valid &= (df["Low"] <= df[["Open", "Close", "High"]].min(axis=1))
     counts["rows_dropped_invalid_ohlc"] = int((~valid).sum())
