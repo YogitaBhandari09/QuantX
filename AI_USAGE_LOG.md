@@ -2,6 +2,8 @@
 
 AI assistance was used to inspect the pasted hackathon instructions, audit the existing repository, and implement/adjust the Python factors, decision, risk, backtesting, evaluation, reporting, CLI and Streamlit modules. AI also helped author the README, design/limitations and demo documents. No LLM or Gemini call exists in the trading application; all signals are deterministic Python calculations.
 
+For the final GWIP research addition, AI assistance helped build a bounded-prefix empirical script, its report and bucket CSV, synthetic calculation tests, and the Historical Date Explorer in the existing Trading Decisions tab. The script reads only the established Development + Validation prefix; the final holdout was not used. GWIP's formula and all strategy parameters remain unchanged. The dashboard shows the existing decision-engine rule explanation for a selected historical date and labels portfolio action unavailable because historical position and lockout state are not reconstructed there.
+
 ## Prompts and suggestions used
 
 - The user's project brief requested a causal, explainable five-factor system with next-session execution, risk controls, validation ablation and cost sensitivity. Those requirements informed the implementation and audit checklist.
@@ -18,4 +20,4 @@ AI assistance was used to inspect the pasted hackathon instructions, audit the e
 
 ## Verification
 
-The local Python 3.10 suite has **23 passing tests**, including synthetic unit/integration tests and a Streamlit AppTest (`python -m pytest -q`, latest final submission polish run). Compilation also succeeded. The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.
+The local Python 3.10 suite has **28 passing tests**, including synthetic GWIP research tests and the existing Streamlit AppTest (`python -m pytest -q`, final research run). Compilation also succeeded. The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.
