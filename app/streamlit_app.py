@@ -61,8 +61,11 @@ METRIC_LABELS = {
 st.markdown(
     """
     <style>
-      .block-container {max-width: 1480px; padding-top: 1.7rem; padding-bottom: 2.5rem;}
+      .block-container {max-width: 1480px; padding-top: 2.35rem; padding-bottom: 2.5rem;}
       h1, h2, h3 {color: #0F2942; letter-spacing: -0.02em;}
+      h1 {line-height: 1.25; margin-top: .1rem; margin-bottom: .45rem;}
+      div[data-testid="stCaptionContainer"] p {color: #475569;}
+      section[data-testid="stSidebar"] div[data-testid="stCaptionContainer"] p {color: #334155;}
       div[data-testid="stMetric"] {
         background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px;
         padding: 0.75rem 0.9rem; box-shadow: 0 1px 2px rgba(15,41,66,0.04);
@@ -71,8 +74,8 @@ st.markdown(
       div[data-testid="stTabs"] button[aria-selected="true"] {
         color: #0F2942; border-bottom-color: #2563EB; font-weight: 650;
       }
-      .qx-brand {font-size: 1.75rem; line-height: 1.15; font-weight: 750; color: #0F2942;}
-      .qx-kicker {color: #64748B; margin-top: .2rem; font-size: .95rem;}
+      .qx-brand {font-size: 1.75rem; line-height: 1.2; font-weight: 750; color: #0F2942;}
+      .qx-kicker {color: #475569; margin-top: .2rem; font-size: .95rem;}
       .qx-banner {
         border: 1px solid rgba(15,41,66,.08); border-left: 6px solid var(--qx-color);
         background: #FFFFFF; border-radius: 12px; padding: .8rem 1rem;
@@ -88,7 +91,7 @@ st.markdown(
         font-size:.72rem;font-weight:750;letter-spacing:.07em;margin:.55rem 0 1rem;}
       div[data-testid="stExpander"] {border-color:#E2E8F0; border-radius:10px;}
       @media(max-width: 760px) {
-        .block-container {padding-left:1rem;padding-right:1rem;padding-top:1rem;}
+        .block-container {padding-left:1rem;padding-right:1rem;padding-top:1.75rem;}
         .qx-brand {font-size:1.45rem;}
       }
     </style>
@@ -411,7 +414,7 @@ with st.sidebar:
     st.caption(f"Volatility · ATR({SETTINGS.atr_period})")
     st.caption("Original factor · GWIP")
 
-st.markdown('<div class="qx-brand">QuantX</div>', unsafe_allow_html=True)
+st.title("QuantX")
 st.markdown('<div class="qx-kicker">5-Factor Research Terminal · Daily decision support for RELIANCE.NS · NSE India</div>', unsafe_allow_html=True)
 st.caption("Historical simulation only · latest available-data decision is not a live quote or brokerage instruction")
 
@@ -424,10 +427,12 @@ with overview:
     decision_banner(action, rationale)
     kpis = st.columns(5)
     kpis[0].metric("Latest close", f"₹{float(latest.Close):,.2f}")
-    kpis[1].metric("Action", action, f"Combined score {float(latest.score):+.3f}")
-    kpis[2].metric("Final-test portfolio equity", f"₹{float(curve.equity.iloc[-1]):,.0f}")
-    kpis[3].metric("Final-test drawdown", f"{summary['max_drawdown']:.2%}")
+    kpis[1].metric("Action", action)
+    kpis[2].metric("Final-test simulated equity", f"₹{float(curve.equity.iloc[-1]):,.0f}")
+    kpis[3].metric("Final-test maximum drawdown", f"{summary['max_drawdown']:.2%}")
     kpis[4].metric("Available observations", f"{len(raw):,}")
+    st.caption(f"Combined score: {float(latest.score):+.3f}")
+    st.caption("Historical holdout backtest metrics. Not a live portfolio balance.")
 
     st.caption(
         f"Signal calculated after the completed close on {latest.name:%d %b %Y}. "
@@ -513,16 +518,18 @@ with decisions:
     st.caption("Computed after the latest available historical close. This is not a live quote, order, or broker execution.")
     decision_banner(action, rationale)
     # Retained as an accessible action KPI for the existing AppTest contract.
-    st.metric("Action", action, f"Combined score {float(latest.score):+.3f}")
+    st.metric("Action", action)
+    st.caption(f"Combined score: {float(latest.score):+.3f}")
     summary_cols = st.columns(4)
     summary_cols[0].metric("Signal date", latest.name.strftime("%d %b %Y"))
     summary_cols[1].metric("Decision threshold", f"{decision_view['decision_threshold']:+.2f}")
     summary_cols[2].metric("Current shares", f"{decision_view['current_shares']:,}")
     summary_cols[3].metric("Risk lockout", "Active" if decision_view["risk_limit_locked"] else "Not active")
+    st.caption("The portfolio values below are the historical backtest's final state, not live account balances.")
     portfolio_cols = st.columns(3)
-    portfolio_cols[0].metric("Portfolio equity", f"₹{decision_view['portfolio_equity']:,.0f}")
-    portfolio_cols[1].metric("Available cash", f"₹{decision_view['available_cash']:,.0f}")
-    portfolio_cols[2].metric("Portfolio drawdown", f"{decision_view['portfolio_drawdown']:.2%}")
+    portfolio_cols[0].metric("Backtest ending equity", f"₹{decision_view['portfolio_equity']:,.0f}")
+    portfolio_cols[1].metric("Backtest available cash", f"₹{decision_view['available_cash']:,.0f}")
+    portfolio_cols[2].metric("Backtest drawdown", f"{decision_view['portfolio_drawdown']:.2%}")
 
     score_rows = []
     readings = decision_view["factor_readings"]
@@ -559,7 +566,16 @@ with decisions:
     )
     st.caption(decision_view["execution_note"])
     with st.expander("Technical decision details", expanded=False):
-        st.json(decision_view)
+        technical_details = pd.DataFrame(
+            [
+                {"Field": "Action", "Value": action},
+                {"Field": "Combined score", "Value": f"{float(latest.score):+.3f}"},
+                {"Field": "Decision threshold", "Value": f"{decision_view['decision_threshold']:+.2f}"},
+                {"Field": "Risk lockout", "Value": "Active" if decision_view["risk_limit_locked"] else "Not active"},
+                {"Field": "Execution note", "Value": decision_view["execution_note"]},
+            ]
+        )
+        st.dataframe(technical_details, hide_index=True, width="stretch")
 
     st.divider()
     st.subheader("Historical Date Explorer")
@@ -626,9 +642,10 @@ with performance:
 
 with risk:
     st.subheader("Portfolio risk controls")
+    st.caption("Historical holdout backtest metrics. Not a live portfolio balance.")
     risk_cols = st.columns(4)
-    risk_cols[0].metric("Final-test ending equity", f"₹{curve.equity.iloc[-1]:,.0f}")
-    risk_cols[1].metric("Largest final-test drawdown", f"{summary['max_drawdown']:.2%}")
+    risk_cols[0].metric("Final-test simulated equity", f"₹{curve.equity.iloc[-1]:,.0f}")
+    risk_cols[1].metric("Final-test maximum drawdown", f"{summary['max_drawdown']:.2%}")
     risk_cols[2].metric("Largest intraday drawdown", f"{summary['max_intraday_drawdown']:.2%}")
     risk_cols[3].metric("Drawdown lockout", "Triggered" if curve.risk_locked.any() else "Not triggered")
     st.write(f"Cumulative realized P&L: ₹{curve.realized_pnl.iloc[-1]:,.0f} · Current unrealized P&L: ₹{curve.unrealized_pnl.iloc[-1]:,.0f}.")
