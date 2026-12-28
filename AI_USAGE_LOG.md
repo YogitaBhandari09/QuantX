@@ -20,4 +20,4 @@ For the final GWIP research addition, AI assistance helped build a bounded-prefi
 
 ## Verification
 
-The local Python 3.10 suite has **28 passing tests**, including synthetic GWIP research tests and the existing Streamlit AppTest (`python -m pytest -q`, final research run). Compilation also succeeded. The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.
+The local Python 3.10 suite has **33 passing tests**, including synthetic GWIP research tests and the existing Streamlit AppTest (`python -m pytest -q`, final research run). Compilation also succeeded. The real historical report uses only `data/raw/RELIANCE_NS.csv`; synthetic fixtures are not used as market results. The raw file and anomaly report were preserved. No independent exchange reconciliation is claimed.

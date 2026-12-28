@@ -4,12 +4,12 @@
 
 The official Dumroo Hackathon 2026 Problem 1 PDF has been verified. Problem 1 is **5-Factor Trading Decision System**. The 24-hour competition window was **27 December 2026, 7:00 PM IST to 28 December 2026, 7:00 PM IST**. Judging weights: decision system and factors 25 points, backtest quality 25, code quality 20, risk management 15, demo and explanation (including AI log) 15. An original factor earns no extra points and may be used as a tiebreaker between close entries.
 
-The one-page `DESIGN_AND_LIMITATIONS.pdf` covers design, limitations, deliberate omissions and reasons, plus an AI usage summary. It was rendered and verified as exactly one US Letter page. See `DESIGN_AND_LIMITATIONS.md` and `AI_USAGE_LOG.md` for the source and full log.
+The one-page `DESIGN_AND_LIMITATIONS.pdf` covers design, limitations, deliberate omissions and reasons, plus an AI usage summary. It was rendered and verified as exactly one A4 page (MediaBox 595.28 × 841.89 points). See `DESIGN_AND_LIMITATIONS.md` and `AI_USAGE_LOG.md` for the source and full log.
 
 ## Test and execution verification
 
 - Command: `python -m pytest -q`
-- Result: **23 passed** (latest final submission polish run).
+- Result: **33 passed** (latest final submission polish run).
 - `python -m compileall -q quantatrade app tests`: succeeded in the final-evaluation verification.
 - `python -m quantatrade.cli run --input data/raw/RELIANCE_NS.csv`: completed; repeated identical runs produced byte-identical output for ten report artifacts.
 - Direct recomputation matched the split and buy-and-hold metrics, validation ablation, cost sensitivity, factor correlations, trade/equity row counts, and monthly/yearly report values.
@@ -25,7 +25,14 @@ The local raw CSV contains **1,236 rows**. The cleaner excludes two zero-volume,
 
 ## Demo assets
 
-No genuine demo video or dashboard screenshot files are present in the repository. The local app passed a fresh HTTP 200 startup check, but Chrome could not reach the local server in this environment; README gives manual screenshot steps and target paths. No screenshot is claimed or embedded. The video link remains a clearly marked placeholder.
+Five dashboard screenshots are committed under `docs/screenshots/`:
+- `overview.png`
+- `factor-analysis.png`
+- `backtest-performance.png`
+- `risk-dashboard.png`
+- `historical-date-explorer.png`
+
+The local app passed a fresh HTTP 200 startup check, but Chrome could not reach the local server in this environment. The demo video is still pending; no video file is present in the repository.
 
 ## Remaining limitations
 
